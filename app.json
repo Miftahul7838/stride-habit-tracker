@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "Stride Habit Tracker",
+    "slug": "stride-habit-tracker",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "scheme": "stridehabits",
+    "splash": {
+      "backgroundColor": "#0F172A",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.stride.habittracker"
+    },
+    "android": {
+      "package": "com.stride.habittracker",
+      "adaptiveIcon": {
+        "backgroundColor": "#0F172A"
+      },
+      "edgeToEdgeEnabled": true
+    }
+  }
+}
