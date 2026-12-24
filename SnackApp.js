@@ -20,7 +20,28 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+
+// Zero-dependency storage wrapper so Expo Snack runs out-of-the-box without extra packages
+const memoryStore = {};
+const safeStorage = {
+  async getItem(key) {
+    try {
+      if (typeof globalThis !== 'undefined' && globalThis.localStorage) {
+        return globalThis.localStorage.getItem(key);
+      }
+    } catch {}
+    return memoryStore[key] ?? null;
+  },
+  async setItem(key, value) {
+    try {
+      if (typeof globalThis !== 'undefined' && globalThis.localStorage) {
+        globalThis.localStorage.setItem(key, value);
+        return;
+      }
+    } catch {}
+    memoryStore[key] = value;
+  },
+};
 
 // ─── Theme & Constants ───────────────────────────────────────────────────────
 const lightTheme = {
@@ -226,10 +247,10 @@ function HabitProvider({ children }) {
     (async () => {
       try {
         const [init, rh, rl, rs] = await Promise.all([
-          AsyncStorage.getItem(KEYS.INIT),
-          AsyncStorage.getItem(KEYS.HABITS),
-          AsyncStorage.getItem(KEYS.LOGS),
-          AsyncStorage.getItem(KEYS.SETTINGS),
+          safeStorage.getItem(KEYS.INIT),
+          safeStorage.getItem(KEYS.HABITS),
+          safeStorage.getItem(KEYS.LOGS),
+          safeStorage.getItem(KEYS.SETTINGS),
         ]);
         if (rs) setSettings((prev) => ({ ...prev, ...JSON.parse(rs) }));
         if (!init) {
@@ -237,9 +258,9 @@ function HabitProvider({ children }) {
           setHabits(sample.habits);
           setLogs(sample.logs);
           await Promise.all([
-            AsyncStorage.setItem(KEYS.HABITS, JSON.stringify(sample.habits)),
-            AsyncStorage.setItem(KEYS.LOGS, JSON.stringify(sample.logs)),
-            AsyncStorage.setItem(KEYS.INIT, '1'),
+            safeStorage.setItem(KEYS.HABITS, JSON.stringify(sample.habits)),
+            safeStorage.setItem(KEYS.LOGS, JSON.stringify(sample.logs)),
+            safeStorage.setItem(KEYS.INIT, '1'),
           ]);
         } else {
           setHabits(rh ? JSON.parse(rh) : []);
@@ -262,9 +283,9 @@ function HabitProvider({ children }) {
     else Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
   }, [settings.hapticsEnabled]);
 
-  const saveH = (next) => AsyncStorage.setItem(KEYS.HABITS, JSON.stringify(next)).catch(() => {});
-  const saveL = (next) => AsyncStorage.setItem(KEYS.LOGS, JSON.stringify(next)).catch(() => {});
-  const saveS = (next) => AsyncStorage.setItem(KEYS.SETTINGS, JSON.stringify(next)).catch(() => {});
+  const saveH = (next) => safeStorage.setItem(KEYS.HABITS, JSON.stringify(next)).catch(() => {});
+  const saveL = (next) => safeStorage.setItem(KEYS.LOGS, JSON.stringify(next)).catch(() => {});
+  const saveS = (next) => safeStorage.setItem(KEYS.SETTINGS, JSON.stringify(next)).catch(() => {});
 
   const addHabit = (data) => {
     const item = { ...data, id: `h-${Date.now()}`, createdAt: new Date().toISOString() };
